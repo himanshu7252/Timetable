@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Timetable Generator - College Timetable System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+<div class="container">
+    <div class="header-section">
+        <h1>🎓 AI Timetable Generator</h1>
+        <p class="subtitle">Intelligent College Timetable Management System</p>
+        <div class="info-box">
+            <h3>System Features:</h3>
+            <ul>
+                <li>✅ <strong>Year-wise Configuration:</strong> 1st Year (5 Theory + 4 Lab), 2nd Year (6 Theory + 3 Lab), 3rd Year (6 Theory + 3 Lab), 4th Year (3 Theory + 2 Lab)</li>
+                <li>✅ <strong>Smart Scheduling:</strong> Theory classes (50 min) and Lab classes (100 min) scheduled based on credits</li>
+                <li>✅ <strong>Teacher Optimization:</strong> No overlapping classes, optimal rest time between classes</li>
+                <li>✅ <strong>Time Slots:</strong> Classes from 10:00 AM to 5:00 PM with lunch break at 1:20-2:20 PM</li>
+                <li>✅ <strong>Sports & Yoga:</strong> Activity period included in schedule</li>
+                <li>✅ <strong>Auto-Save:</strong> Your input is automatically saved as you type</li>
+                <li>✅ <strong>Export Options:</strong> Download timetable in PDF or CSV format</li>
+                <li>✅ <strong>Separate Output:</strong> Individual timetables for each year</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="years"></div>
+
+    <div class="action-buttons">
+        <button id="generateBtn" class="btn-primary">🚀 Generate Timetables for All Years</button>
+        <button id="fillSampleBtn" class="btn-secondary" onclick="fillSampleData()">📝 Fill Sample Data</button>
+    </div>
+    
+    <!-- Results Section -->
+    <div id="results-section" style="display: none; margin-top: 40px;">
+        <div class="results-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+            <h2 style="margin: 0 0 10px 0;">📊 Generated Timetables</h2>
+            <div class="export-buttons" style="display: flex; gap: 15px; justify-content: center; margin-top: 15px;">
+                <button id="exportPdfBtn" class="btn-export" style="background: #e74c3c; color: white; padding: 12px 30px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    📄 Export as PDF
+                </button>
+                <button id="exportCsvBtn" class="btn-export" style="background: #27ae60; color: white; padding: 12px 30px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    📊 Export as CSV
+                </button>
+            </div>
+        </div>
+        <div id="result"></div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

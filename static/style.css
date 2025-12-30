@@ -1,0 +1,385 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #667eea;
+}
+
+h1 {
+    margin-top: 0;
+    color: #667eea;
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 1.2em;
+    margin-bottom: 20px;
+}
+
+.info-box {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    text-align: left;
+    max-width: 800px;
+    margin: 20px auto;
+}
+
+.info-box h3 {
+    color: #667eea;
+    margin-bottom: 10px;
+}
+
+.info-box ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.info-box li {
+    padding: 5px 0;
+    color: #555;
+}
+
+.year-block {
+    border: 2px solid #e0e0e0;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.year-block h2 {
+    margin-top: 0;
+    color: #667eea;
+    font-size: 1.5em;
+    margin-bottom: 15px;
+}
+
+.year-block h3 {
+    color: #555;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+}
+
+.grid-header {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #667eea;
+    padding: 10px;
+    background: #f0f0f0;
+    border-radius: 5px;
+}
+
+.subjects-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.row input, .row select {
+    padding: 10px;
+    font-size: 14px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    transition: border-color 0.3s;
+}
+
+.row input:focus, .row select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 12px 30px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+    background: #28a745;
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Timetable Styles */
+.timetable-wrapper {
+    margin: 40px 0;
+    padding: 30px;
+    background: #fff;
+    border: 3px solid #333;
+    border-radius: 10px;
+    page-break-after: always;
+}
+
+.timetable-header {
+    text-align: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #333;
+}
+
+.timetable-header h2 {
+    color: #000;
+    font-size: 1.8em;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.timetable-header h3 {
+    color: #333;
+    font-size: 1.2em;
+    margin-bottom: 5px;
+}
+
+.timetable-header h4 {
+    color: #666;
+    font-size: 1em;
+    font-weight: normal;
+}
+
+table.timetable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    border: 2px solid #000;
+}
+
+table.timetable th,
+table.timetable td {
+    border: 1px solid #000;
+    padding: 12px 8px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+table.timetable thead th {
+    background: #667eea;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    padding: 15px 10px;
+}
+
+table.timetable .time-col {
+    background: #f0f0f0;
+    font-weight: bold;
+    width: 120px;
+    font-size: 13px;
+}
+
+table.timetable td {
+    min-height: 60px;
+    font-size: 12px;
+}
+
+.slot-theory {
+    background: #e6f3ff;
+}
+
+.slot-lab {
+    background: #e3ffe6;
+    font-weight: bold;
+}
+
+.slot-activity {
+    background: #fff4e6;
+    font-weight: bold;
+}
+
+.lunch-slot {
+    background: #ffe6e6;
+    font-weight: bold;
+    color: #c00;
+}
+
+.subject-code {
+    font-weight: bold;
+    color: #000;
+    margin-bottom: 3px;
+}
+
+.teacher-name {
+    font-size: 11px;
+    color: #555;
+}
+
+@media print {
+    body {
+        background: white;
+    }
+    
+    .container {
+        box-shadow: none;
+    }
+    
+    .header-section, .year-block, .action-buttons {
+        display: none;
+    }
+    
+    .timetable-wrapper {
+        page-break-after: always;
+        border: 2px solid #000;
+    }
+}
+
+.auto-save-indicator {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #28a745;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1000;
+}
+
+.auto-save-indicator.show {
+    opacity: 1;
+}
+
+.btn-export {
+    background: #e74c3c;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.btn-export:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
+
+.btn-export:active {
+    transform: translateY(0);
+}
+
+#exportPdfBtn {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+#exportCsvBtn {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+}
+
+.results-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+    animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.export-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .row, .grid-header {
+        grid-template-columns: 1fr;
+    }
+    
+    table.timetable {
+        font-size: 10px;
+    }
+    
+    table.timetable th,
+    table.timetable td {
+        padding: 6px 4px;
+    }
+}

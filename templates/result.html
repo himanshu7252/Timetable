@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable Results - AI Timetable Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <style>
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .result-header h1 {
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .download-section {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .loading-spinner {
+            text-align: center;
+            padding: 50px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="result-header">
+        <h1>📅 Generated Timetables</h1>
+        <p>Your intelligent timetable has been successfully generated</p>
+    </div>
+    
+    <div class="download-section">
+        <button id="downloadPdfBtn" class="btn-secondary">📄 Download PDF</button>
+        <button id="downloadCsvBtn" class="btn-secondary">📊 Download CSV</button>
+        <button onclick="window.close()" class="btn-primary">← Back to Input</button>
+    </div>
+    
+    <div id="loading" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Generating your timetables...</p>
+    </div>
+    
+    <div id="result"></div>
+</div>
+
+<script>
+const YEARS_CONFIG = {
+    1: { name: "1st Year (1st & 2nd Semester)", theory: 5, lab: 4 },
+    2: { name: "2nd Year (3rd & 4th Semester)", theory: 6, lab: 3 },
+    3: { name: "3rd Year (5th & 6th Semester)", theory: 6, lab: 3 },
+    4: { name: "4th Year (7th & 8th Semester)", theory: 3, lab: 2 },
+};
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+let currentSchedule = null;
+
+function renderSchedule(schedule) {
+    const container = document.getElementById("result");
+    container.innerHTML = "";
+
+    Object.entries(schedule).forEach(([year, yearData]) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "timetable-wrapper";
+        
+        const header = document.createElement("div");
+        header.className = "timetable-header";
+        header.innerHTML = `
+            <h2>RAJKIYA ENGINEERING COLLEGE, MAINPURI</h2>
+            <h3>Department of Computer Science and Engineering</h3>
+            <h4>Tentative Time Table - ${YEARS_CONFIG[year].name}</h4>
+        `;
+        wrapper.appendChild(header);
+
+        const table = document.createElement("table");
+        table.className = "timetable";
+        
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headRow.innerHTML = `<th class="time-col">DAYS/TIME</th>${DAYS.map((d) => `<th>${d.toUpperCase()}</th>`).join("")}`;
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        
+        // Track which cells are part of labs (to skip rendering)
+        const skipCells = {};
+        DAYS.forEach(day => {
+            skipCells[day] = new Set();
+        });
+        
+        // Pre-scan for lab slots
+        DAYS.forEach((day) => {
+            const labSlots = [
+                ["LAB1", "10:00", "11:40", ["I", "II"]],
+                ["LAB2", "11:40", "13:20", ["III", "IV"]],
+                ["LAB3", "02:20", "04:00", ["V", "VI"]]
+            ];
+            
+            labSlots.forEach(([labId, labStart, labEnd, periods]) => {
+                if (yearData[day] && yearData[day][labId]) {
+                    // Mark second period as skip
+                    skipCells[day].add(periods[1]);
+                }
+            });
+        });
+        
+        // Combine regular slots and lab slots for display
+        const allSlots = [
+            ["10:00", "10:50", "I"],
+            ["10:50", "11:40", "II"],
+            ["11:40", "12:30", "III"],
+            ["12:30", "13:20", "IV"],
+            ["01:20", "02:20", "LUNCH"],
+            ["02:20", "03:10", "V"],
+            ["03:10", "04:00", "VI"],
+            ["04:00", "04:50", "VII"],
+            ["04:00", "04:50", "VIII"],
+        ];
+        
+        allSlots.forEach(([start, end, id]) => {
+            const tr = document.createElement("tr");
+            const timeLabel = id === "LUNCH" ? "LUNCH" : `${id}<br/>${start}-${end}`;
+            tr.innerHTML = `<td class="time-col">${timeLabel}</td>`;
+            
+            DAYS.forEach((day) => {
+                // Skip cells that are part of merged lab cells
+                if (skipCells[day].has(id)) {
+                    return;
+                }
+                
+                const td = document.createElement("td");
+                if (id === "LUNCH") {
+                    td.className = "lunch-slot";
+                    td.textContent = "Lunch";
+                } else {
+                    let cls = yearData[day] ? yearData[day][id] : null;
+                    let isLabStart = false;
+                    
+                    // Check if this is the start of a lab slot
+                    if (!cls) {
+                        const labMappings = [
+                            ["LAB1", "I", "10:00", "11:40"],
+                            ["LAB2", "III", "11:40", "13:20"],
+                            ["LAB3", "V", "02:20", "04:00"]
+                        ];
+                        
+                        for (const [labId, startPeriod, labStart, labEnd] of labMappings) {
+                            if (id === startPeriod && yearData[day] && yearData[day][labId]) {
+                                cls = yearData[day][labId];
+                                isLabStart = true;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (cls) {
+                        if (cls.type === "activity") {
+                            td.className = "slot-activity";
+                            td.innerHTML = `<div class="subject-code">${cls.name}</div>`;
+                        } else if (cls.type === "lab" || isLabStart) {
+                            td.className = "slot-lab";
+                            td.setAttribute("rowspan", "2");
+                            td.innerHTML = `
+                                <div class="subject-code">${cls.code}</div>
+                                <div class="subject-name" style="font-size: 10px; margin: 3px 0;">${cls.name}</div>
+                                <div class="teacher-name">(${cls.teacher})</div>
+                            `;
+                        } else {
+                            td.className = "slot-theory";
+                            td.innerHTML = `
+                                <div class="subject-code">${cls.code}</div>
+                                <div class="teacher-name">(${cls.teacher})</div>
+                            `;
+                        }
+                    }
+                }
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        wrapper.appendChild(table);
+        container.appendChild(wrapper);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Get courses from localStorage
+    const coursesData = localStorage.getItem('generatedSchedule');
+    
+    console.log('Retrieved data:', coursesData);
+    
+    if (!coursesData) {
+        document.getElementById("loading").innerHTML = "<p style='color: red;'>No data found. Please go back and enter subjects.</p>";
+        return;
+    }
+    
+    let courses;
+    try {
+        courses = JSON.parse(coursesData);
+        console.log('Parsed courses:', courses);
+    } catch (e) {
+        document.getElementById("loading").innerHTML = `<p style='color: red;'>Error parsing data: ${e.message}</p>`;
+        return;
+    }
+    
+    // Generate timetable
+    fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courses }),
+    })
+    .then((r) => {
+        console.log('Response status:', r.status);
+        if (!r.ok) {
+            throw new Error(`HTTP error! status: ${r.status}`);
+        }
+        return r.json();
+    })
+    .then((data) => {
+        console.log('Generated schedule:', data);
+        currentSchedule = data.schedule;
+        document.getElementById("loading").style.display = "none";
+        renderSchedule(data.schedule);
+    })
+    .catch((err) => {
+        console.error('Error:', err);
+        document.getElementById("loading").innerHTML = `<p style='color: red;'>Error generating timetable: ${err.message}<br><br>Please check the console for details.</p>`;
+    });
+    
+    // Download handlers
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+        if (!currentSchedule) return;
+        
+        const year_names = {};
+        Object.keys(YEARS_CONFIG).forEach(y => {
+            year_names[y] = YEARS_CONFIG[y].name;
+        });
+        
+        fetch("/export/csv", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ schedule: currentSchedule, year_names }),
+        }).then((resp) => {
+            if (resp.ok) {
+                return resp.blob();
+            }
+        }).then((blob) => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "timetable.csv";
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+    });
+    
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+        if (!currentSchedule) return;
+        
+        const year_names = {};
+        Object.keys(YEARS_CONFIG).forEach(y => {
+            year_names[y] = YEARS_CONFIG[y].name;
+        });
+        
+        fetch("/export/pdf", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ schedule: currentSchedule, year_names }),
+        }).then((resp) => {
+            if (resp.ok) {
+                return resp.blob();
+            }
+        }).then((blob) => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "timetable.pdf";
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+    });
+});
+</script>
+</body>
+</html>
